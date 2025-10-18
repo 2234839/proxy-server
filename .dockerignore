@@ -1,0 +1,54 @@
+# Node modules
+node_modules
+bun.lockb
+
+# 源码目录（只复制编译后的代码）
+src/
+tsconfig.json
+
+# 构建产物
+dist/
+build/
+bin/
+*.exe
+*.tgz
+
+# 开发配置
+.eslintcache
+.vscode/
+.idea/
+
+# 日志文件
+logs/
+*.log
+
+# 环境变量
+.env*
+.env.*
+
+# Git相关
+.git/
+.gitignore
+.github/
+
+# 文档（除了README）
+README.zh-CN.md
+README.en.md
+ARCHITECTURE.md
+docs/
+
+# 测试文件
+test/
+*.test.ts
+*.spec.ts
+
+# 配置文件（如果包含敏感信息）
+proxy-config.js
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 临时文件
+*.tmp
+*.temp

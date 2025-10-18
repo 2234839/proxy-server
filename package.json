@@ -1,0 +1,62 @@
+{
+  "name": "multi-ip-proxy-server",
+  "version": "2.0.0",
+  "description": "A powerful Node.js proxy server that enables cross-domain access and VPN service tunneling without installing VPN software on your development machine",
+  "main": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "start": "bun run src/cli.ts",
+    "dev": "bun --hot src/cli.ts",
+    "build": "bun run build:windows",
+    "build:windows": "bun build ./src/cli.ts --compile --target bun-windows-x64 --outfile ./bin/multi-ip-proxy.exe",
+    "build:linux": "bun build ./src/cli.ts --compile --target bun-linux-x64 --outfile ./bin/multi-ip-proxy-linux",
+    "build:macos": "bun build ./src/cli.ts --compile --target bun-darwin-x64 --outfile ./bin/multi-ip-proxy-macos",
+    "build:all": "bun run build:windows && bun run build:linux && bun run build:macos",
+    "compile": "tsc",
+    "clean": "rimraf dist bin",
+    "test": "bun test",
+    "lint": "bun lint"
+  },
+  "bin": {
+    "multi-ip-proxy": "./src/cli.ts"
+  },
+  "keywords": [
+    "proxy",
+    "server",
+    "multi-ip",
+    "network",
+    "binding",
+    "cors",
+    "cookie-management",
+    "https-proxy",
+    "vpn-tunnel",
+    "cross-domain",
+    "streaming"
+  ],
+  "author": "Multi-IP Proxy Server Contributors",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0",
+    "bun": ">=1.0.0"
+  },
+  "devDependencies": {
+    "bun": "latest",
+    "typescript": "^5.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/multi-ip-proxy-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/multi-ip-proxy-server/issues"
+  },
+  "homepage": "https://github.com/your-username/multi-ip-proxy-server#readme",
+  "files": [
+    "src/",
+    "bin/",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "ARCHITECTURE.md"
+  ]
+}
