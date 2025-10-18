@@ -36,38 +36,48 @@ This way, your development machine stays clean while still accessing VPN-restric
 git clone <repository-url>
 cd docs/proxy-server
 
-# Install dependencies
-npm install
-
-# or with Bun (recommended)
+# Install dependencies (Bun recommended)
 bun install
+
+# or with npm
+npm install
 ```
 
 ### Running the Server
 
 ```bash
-# Development mode
-npm run dev
+# Development mode (with hot reload)
+bun run dev
 
 # Production mode
-npm start
-
-# or with Bun
-bun run dev
 bun start
+
+# or with npm
+npm run dev
+npm start
 ```
 
-### Building Binary
+### Building Single-File Binaries
+
+Use Bun to package the entire application into single executable files:
 
 ```bash
-# Build for all platforms
-npm run build
+# Build single-file binaries for all platforms
+bun run build
 
 # Build for specific platform
-npm run build:windows    # Windows
-npm run build:linux      # Linux
-npm run build:macos      # macOS
+bun run build:windows    # Windows (multi-ip-proxy.exe)
+bun run build:linux      # Linux (multi-ip-proxy-linux)
+bun run build:macos      # macOS (multi-ip-proxy-macos)
+
+# Clean build artifacts
+bun run clean
 ```
+
+**Build Artifacts**:
+- 📦 **Windows**: `bin/multi-ip-proxy.exe` - Single executable file, no Node.js required
+- 🐧 **Linux**: `bin/multi-ip-proxy-linux` - Single executable file, no Node.js required
+- 🍎 **macOS**: `bin/multi-ip-proxy-macos` - Single executable file, no Node.js required
 
 ## 📖 Usage Examples
 
@@ -215,10 +225,11 @@ The server provides:
 
 ## 🔄 Automatic Releases
 
-This project supports GitHub Actions for automated releases and binary builds:
+This project supports GitHub Actions for automated releases and Bun single-file binary builds:
 
 - 🚀 **Auto Trigger**: Automatic releases based on Git tags
-- 📦 **Multi-Platform Builds**: Windows, Linux, macOS binaries
+- 📦 **Bun Single-File Packaging**: Automated standalone executable builds, no Node.js required
+- 🏷️ **Multi-Platform Support**: Windows, Linux, macOS single-file binaries
 - 🏷️ **Version Management**: Semantic versioning
 - 📋 **Release Assets**: Automatic upload of build artifacts to GitHub Release
 

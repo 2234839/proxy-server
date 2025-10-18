@@ -36,38 +36,48 @@
 git clone <repository-url>
 cd docs/proxy-server
 
-# 安装依赖
-npm install
-
-# 或使用Bun（推荐）
+# 安装依赖（推荐使用Bun）
 bun install
+
+# 或使用npm
+npm install
 ```
 
 ### 运行服务器
 
 ```bash
-# 开发模式
-npm run dev
+# 开发模式（支持热重载）
+bun run dev
 
 # 生产模式
-npm start
-
-# 或使用Bun
-bun run dev
 bun start
+
+# 或使用npm
+npm run dev
+npm start
 ```
 
-### 构建二进制文件
+### 构建单文件二进制
+
+使用Bun将整个应用打包为单个可执行文件：
 
 ```bash
-# 构建所有平台
-npm run build
+# 构建所有平台的单文件二进制
+bun run build
 
 # 构建特定平台
-npm run build:windows    # Windows
-npm run build:linux      # Linux
-npm run build:macos      # macOS
+bun run build:windows    # Windows (multi-ip-proxy.exe)
+bun run build:linux      # Linux (multi-ip-proxy-linux)
+bun run build:macos      # macOS (multi-ip-proxy-macos)
+
+# 清理构建产物
+bun run clean
 ```
+
+**构建产物说明**：
+- 📦 **Windows**: `bin/multi-ip-proxy.exe` - 单个可执行文件，无需Node.js环境
+- 🐧 **Linux**: `bin/multi-ip-proxy-linux` - 单个可执行文件，无需Node.js环境
+- 🍎 **macOS**: `bin/multi-ip-proxy-macos` - 单个可执行文件，无需Node.js环境
 
 ## 📖 使用示例
 
@@ -215,10 +225,11 @@ src/
 
 ## 🔄 自动发版
 
-本项目支持GitHub Actions自动发版和二进制文件构建：
+本项目支持GitHub Actions自动发版和Bun单文件二进制构建：
 
 - 🚀 **自动触发**：基于Git标签创建自动发版
-- 📦 **多平台构建**：Windows、Linux、macOS二进制文件
+- 📦 **Bun单文件打包**：自动构建独立的可执行文件，无需Node.js环境
+- 🏷️ **多平台支持**：Windows、Linux、macOS单文件二进制
 - 🏷️ **版本管理**：语义化版本控制
 - 📋 **Release Assets**：自动上传构建产物到GitHub Release
 

@@ -66,7 +66,17 @@ jobs:
 
       - name: Build binary
         run: |
+          # Create bin directory
+          mkdir -p bin
+          # Build using Bun single-file compilation
           bun build ./src/cli.ts --compile --target bun-${{ matrix.platform }}-x64 --outfile ./bin/${{ matrix.artifact_name }}
+
+      - name: Verify binary
+        run: |
+          echo "Binary size:"
+          ls -lh ./bin/${{ matrix.artifact_name }}
+          echo "Binary info:"
+          file ./bin/${{ matrix.artifact_name }} || echo "File command not available"
 
       - name: Upload binary artifact
         uses: actions/upload-artifact@v4
@@ -111,21 +121,28 @@ jobs:
             - **macOS**: `multi-ip-proxy-macos`
 
             ### 🎯 新特性
-            - 自动多平台二进制文件构建
+            - Bun单文件打包技术
+            - 自动多平台构建（Windows/Linux/macOS）
             - 基于Git标签的自动发版
-            - 完整的CI/CD流程
+            - 无需Node.js环境即可运行
 
             ### 📋 使用方法
-            1. 下载适合您平台的二进制文件
-            2. 运行: `./multi-ip-proxy --help`
-            3. 启动代理服务器: `./multi-ip-proxy`
+            1. 下载适合您平台的单文件二进制
+            2. 直接运行: `./multi-ip-proxy.exe --help` (Windows)
+            3. 启动代理服务器: `./multi-ip-proxy.exe --port 9900`
+
+            **📦 Bun单文件优势**：
+            - ✅ 独立可执行文件，无需安装Node.js
+            - ✅ 包含所有依赖，开箱即用
+            - ✅ 小体积，快速启动
+            - ✅ 跨平台支持
 
             ---
             完整文档请查看: [README](https://github.com/${{ github.repository }}/blob/main/README.md)
           files: |
-            artifacts/multi-ip-proxy.exe/multi-proxy.exe
-            artifacts/multi-ip-proxy-linux/multi-proxy-linux
-            artifacts/multi-ip-proxy-macos/multi-proxy-macos
+            artifacts/multi-ip-proxy.exe/multi-ip-proxy.exe
+            artifacts/multi-ip-proxy-linux/multi-ip-proxy-linux
+            artifacts/multi-ip-proxy-macos/multi-ip-proxy-macos
           draft: false
           prerelease: false
         env:
