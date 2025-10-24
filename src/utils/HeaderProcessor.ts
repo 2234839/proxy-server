@@ -44,16 +44,17 @@ export class HeaderProcessor {
      */
     public processResponseHeaders(
         proxyRes: IncomingMessage,
+        req: IncomingMessage,
         host: string,
         port: number
     ): OutgoingHttpHeaders {
         const filteredHeaders: OutgoingHttpHeaders = {};
 
-        // 添加CORS头部，允许所有跨域请求
-        filteredHeaders['Access-Control-Allow-Origin'] = '*';
+        // 添加CORS头部，允许跨域请求并支持Cookie
+        filteredHeaders['Access-Control-Allow-Origin'] = req.headers.origin || '*';
         filteredHeaders['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS, PATCH, HEAD';
         filteredHeaders['Access-Control-Allow-Headers'] = '*';
-        filteredHeaders['Access-Control-Allow-Credentials'] = 'false';
+        filteredHeaders['Access-Control-Allow-Credentials'] = 'true';
         filteredHeaders['Access-Control-Max-Age'] = '86400';
 
         // 处理原始响应头
@@ -70,7 +71,9 @@ export class HeaderProcessor {
             // 特殊处理Set-Cookie，需要存储并合并
             if (key === 'set-cookie' && Array.isArray(value)) {
                 this.cookieManager.parseAndStoreCookies(value, host, port);
-                filteredHeaders[key] = value;
+                // 修改Set-Cookie头，移除domain属性，让Cookie能正确设置到代理服务器
+                const modifiedCookies = value.map(cookie => this.modifySetCookieForProxy(cookie));
+                filteredHeaders[key] = modifiedCookies;
                 return;
             }
 
@@ -127,14 +130,58 @@ export class HeaderProcessor {
     }
 
     /**
+     * 修改Set-Cookie头，使其适合代理服务器
+     */
+    private modifySetCookieForProxy(cookie: string): string {
+        const cookieParts = cookie.split(';');
+        const nameValue = cookieParts[0].trim();
+        const attributes: string[] = [];
+
+        // 处理Cookie属性
+        for (let i = 1; i < cookieParts.length; i++) {
+            const part = cookieParts[i].trim().toLowerCase();
+
+            // 移除domain属性，让Cookie能设置到当前域名
+            if (part.startsWith('domain=')) {
+                continue;
+            }
+
+            // 修改Secure属性：如果是HTTP访问，移除Secure；如果是HTTPS访问，保留
+            if (part === 'secure') {
+                // 这里可以根据需要调整，暂时保留Secure属性
+                attributes.push(cookieParts[i]);
+                continue;
+            }
+
+            // 修改SameSite属性为None以支持跨域
+            if (part.startsWith('samesite=')) {
+                attributes.push('SameSite=None');
+                continue;
+            }
+
+            // 保留其他属性
+            attributes.push(cookieParts[i]);
+        }
+
+        // 如果没有SameSite属性，添加SameSite=None以支持跨域
+        const hasSameSite = attributes.some(attr => attr.toLowerCase().includes('samesite='));
+        if (!hasSameSite) {
+            attributes.push('SameSite=None');
+        }
+
+        // 重新组合Cookie
+        return nameValue + (attributes.length > 0 ? '; ' + attributes.join('; ') : '');
+    }
+
+    /**
      * 生成CORS预检响应头
      */
-    public generateCorsHeaders(): OutgoingHttpHeaders {
+    public generateCorsHeaders(origin?: string): OutgoingHttpHeaders {
         return {
-            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Origin': origin || '*',
             'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS, PATCH, HEAD',
             'Access-Control-Allow-Headers': '*',
-            'Access-Control-Allow-Credentials': 'false',
+            'Access-Control-Allow-Credentials': 'true',
             'Access-Control-Max-Age': '86400',
             'Content-Length': '0'
         };

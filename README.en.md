@@ -21,7 +21,7 @@ This way, your development machine stays clean while still accessing VPN-restric
 
 - 🌐 **Multi-IP Binding** - Automatically discovers and binds to all available network interfaces
 - 🔄 **HTTP/HTTPS Support** - Supports both HTTP and HTTPS proxy with automatic SSL certificate bypass
-- 🍪 **Smart Cookie Management** - Automatic session maintenance with expiration handling
+- 🍪 **Smart Cookie Management** - Automatic session maintenance with persistent storage (auto-cleanup disabled)
 - ⚡ **Streaming Transfer** - High-performance streaming data transfer
 - 🔓 **CORS Auto-Handling** - Automatic cross-origin request processing
 - 🛠️ **Management API** - Built-in cookie management and monitoring APIs
@@ -149,14 +149,16 @@ const PROXY_CONFIG = {
 
 ### Cookie Management
 
+**Note**: Cookie manager has auto-cleanup disabled. Cookies are persisted until manually cleared.
+
 ```bash
-# List all cookies
+# List all cookies (including expired ones)
 curl http://localhost:9900/proxy-cookies?action=list
 
 # Clear all cookies
 curl http://localhost:9900/proxy-cookies?action=clear
 
-# Clean expired cookies
+# Clean expired cookies (currently disabled)
 curl http://localhost:9900/proxy-cookies?action=cleanup
 ```
 
@@ -203,7 +205,7 @@ src/
 
 - ✅ SSL certificate validation bypass for HTTPS services
 - ✅ Automatic CORS header injection
-- ✅ Secure cookie handling with expiration
+- ✅ Secure cookie handling with persistent storage (auto-cleanup disabled)
 - ✅ Request header filtering
 - ✅ Comprehensive error handling and logging
 

@@ -41,6 +41,15 @@ export class Logger {
     }
 
     /**
+     * 输出警告日志
+     */
+    public warn(message: string, data?: any): void {
+        if (this.shouldLog('info')) {
+            this.output('WARN', message, data);
+        }
+    }
+
+    /**
      * 输出调试日志
      */
     public debug(message: string, data?: any): void {

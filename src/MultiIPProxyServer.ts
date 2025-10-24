@@ -1,5 +1,5 @@
 import { IncomingMessage, ServerResponse } from 'http';
-import { http } from 'http';
+import * as http from 'http';
 import { connect as netConnect } from 'net';
 import { parse as parseUrl } from 'url';
 
@@ -26,12 +26,12 @@ export class MultiIPProxyServer {
     private availableIPs: any[] = [];
 
     // 组件实例
-    private logger: Logger;
-    private networkManager: NetworkManager;
-    private routeProxyHandler: RouteProxyHandler;
-    private homePageHandler: HomePageHandler;
-    private cookieApiHandler: CookieApiHandler;
-    private headerProcessor: HeaderProcessor;
+    private logger!: Logger;
+    private networkManager!: NetworkManager;
+    private routeProxyHandler!: RouteProxyHandler;
+    private homePageHandler!: HomePageHandler;
+    private cookieApiHandler!: CookieApiHandler;
+    private headerProcessor!: HeaderProcessor;
 
     constructor(options: ProxyOptions = {}) {
         this.port = options.port || 9900;
@@ -70,12 +70,12 @@ export class MultiIPProxyServer {
      * 创建HTTP代理服务器
      */
     private createProxyServer(bindIP: string): http.Server {
-        const server = http.createServer((req, res) => {
+        const server = http.createServer((req: IncomingMessage, res: ServerResponse) => {
             this.handleRequest(req, res);
         });
 
         // 处理HTTP CONNECT方法（HTTPS代理）
-        server.on('connect', (req, clientSocket, head) => {
+        server.on('connect', (req: IncomingMessage, clientSocket: any, head: any) => {
             this.handleHttpsConnect(req, clientSocket, head);
         });
 
@@ -134,7 +134,7 @@ export class MultiIPProxyServer {
         const targetUrl = `http://${this.targetHost}:${this.targetPort}${req.url}`;
         this.logger.info(`传统代理请求 - 客户端IP: ${clientIP}, 目标: ${targetUrl}`);
 
-        const proxyReq = http.request(targetUrl, (proxyRes) => {
+        const proxyReq = http.request(targetUrl, (proxyRes: any) => {
             this.logger.info(`传统代理响应 - 状态: ${proxyRes.statusCode}, 客户端: ${clientIP}`);
             res.writeHead(proxyRes.statusCode || 500, proxyRes.headers);
             proxyRes.pipe(res);
@@ -158,7 +158,7 @@ export class MultiIPProxyServer {
 
         this.logger.info(`HTTPS连接 - 客户端IP: ${clientIP}, 目标: ${hostname}:${port}`);
 
-        const serverSocket = netConnect(port || 443, hostname || '', () => {
+        const serverSocket = netConnect(Number(port) || 443, hostname || '', () => {
             clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
             serverSocket.write(head);
             serverSocket.pipe(clientSocket);

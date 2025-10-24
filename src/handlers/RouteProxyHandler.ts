@@ -1,6 +1,6 @@
 import { IncomingMessage, ServerResponse } from 'http';
-import { https } from 'https';
-import { http } from 'http';
+import * as https from 'https';
+import * as http from 'http';
 import { RouteProxyInfo, ErrorInfo } from '../types';
 import { UrlParser } from '../utils/UrlParser';
 import { HeaderProcessor } from '../utils/HeaderProcessor';
@@ -40,9 +40,9 @@ export class RouteProxyHandler {
         }
 
         try {
-            await this.executeProxyRequest(req, res, targetUrl, host, port, routeInfo.isHttps, clientIP);
+            await this.executeProxyRequest(req, res, targetUrl, host, port, routeInfo.isHttps || false, clientIP);
         } catch (error) {
-            this.handleProxyError(error as Error, res, { clientIP, target: `${host}:${port}`, protocol: routeInfo.isHttps ? 'https' : 'http' });
+            this.handleProxyError(error as Error, res, { clientIP, target: `${host}:${port}`, protocol: routeInfo.isHttps ? 'https' : 'http', error: (error as Error).message });
         }
     }
 
@@ -75,8 +75,8 @@ export class RouteProxyHandler {
             agent: isHttps ? httpsAgent : undefined,
             timeout: 30000,
             headers
-        }, (proxyRes) => {
-            this.handleProxyResponse(proxyRes, res, host, port, clientIP);
+        }, (proxyRes: any) => {
+            this.handleProxyResponse(proxyRes, res, req, host, port, clientIP);
         });
 
         // 设置请求错误处理
@@ -100,6 +100,7 @@ export class RouteProxyHandler {
     private handleProxyResponse(
         proxyRes: IncomingMessage,
         res: ServerResponse,
+        req: IncomingMessage,
         host: string,
         port: number,
         clientIP: string
@@ -107,7 +108,7 @@ export class RouteProxyHandler {
         this.logger.info(`路由代理响应 - 状态: ${proxyRes.statusCode}, 客户端: ${clientIP}, 目标: ${host}:${port}`);
 
         // 处理响应头
-        const filteredHeaders = this.headerProcessor.processResponseHeaders(proxyRes, host, port);
+        const filteredHeaders = this.headerProcessor.processResponseHeaders(proxyRes, req, host, port);
 
         // 记录成功响应
         this.logger.info(`代理成功 - 状态: ${proxyRes.statusCode}, 内容类型: ${proxyRes.headers['content-type'] || 'unknown'}, 目标: ${host}:${port}`);

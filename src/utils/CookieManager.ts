@@ -6,13 +6,13 @@ import { CookieInfo } from '../types';
 export class CookieManager {
     private static instance: CookieManager;
     private cookieStore = new Map<string, CookieInfo>();
-    private cleanupInterval: NodeJS.Timeout;
+    private cleanupInterval!: NodeJS.Timeout;
 
     private constructor() {
-        // 每5分钟清理一次过期Cookie
-        this.cleanupInterval = setInterval(() => {
-            this.cleanExpiredCookies();
-        }, 5 * 60 * 1000);
+        // 禁用自动清理Cookie - 用户要求不自动清理
+        // this.cleanupInterval = setInterval(() => {
+        //     this.cleanExpiredCookies();
+        // }, 5 * 60 * 1000);
     }
 
     /**
@@ -33,7 +33,7 @@ export class CookieManager {
     }
 
     /**
-     * 获取Cookie（检查过期时间）
+     * 获取Cookie（不检查过期时间）
      */
     public getCookie(key: string): string | null {
         const cookieInfo = this.cookieStore.get(key);
@@ -41,12 +41,13 @@ export class CookieManager {
             return null;
         }
 
-        const now = Date.now();
-        if (cookieInfo.expires && cookieInfo.expires < now) {
-            // Cookie已过期，删除
-            this.cookieStore.delete(key);
-            return null;
-        }
+        // 禁用过期检查 - 用户要求不自动清理
+        // const now = Date.now();
+        // if (cookieInfo.expires && cookieInfo.expires < now) {
+        //     // Cookie已过期，删除
+        //     this.cookieStore.delete(key);
+        //     return null;
+        // }
 
         return cookieInfo.value;
     }
@@ -91,24 +92,29 @@ export class CookieManager {
     }
 
     /**
-     * 清理过期的Cookie
+     * 清理过期的Cookie（已禁用）
      */
     public cleanExpiredCookies(): number {
-        const now = Date.now();
-        let cleanedCount = 0;
+        // 禁用自动清理 - 用户要求不自动清理
+        console.log(`[COOKIE] 自动清理功能已禁用`);
+        return 0;
 
-        for (const [key, cookieInfo] of this.cookieStore.entries()) {
-            if (cookieInfo.expires && cookieInfo.expires < now) {
-                this.cookieStore.delete(key);
-                cleanedCount++;
-            }
-        }
-
-        if (cleanedCount > 0) {
-            console.log(`[COOKIE] 清理了 ${cleanedCount} 个过期Cookie`);
-        }
-
-        return cleanedCount;
+        // 原清理逻辑已禁用：
+        // const now = Date.now();
+        // let cleanedCount = 0;
+        //
+        // for (const [key, cookieInfo] of this.cookieStore.entries()) {
+        //     if (cookieInfo.expires && cookieInfo.expires < now) {
+        //         this.cookieStore.delete(key);
+        //         cleanedCount++;
+        //     }
+        // }
+        //
+        // if (cleanedCount > 0) {
+        //     console.log(`[COOKIE] 清理了 ${cleanedCount} 个过期Cookie`);
+        // }
+        //
+        // return cleanedCount;
     }
 
     /**
@@ -119,7 +125,7 @@ export class CookieManager {
         const now = Date.now();
 
         for (const [key, cookieInfo] of this.cookieStore.entries()) {
-            const isExpired = cookieInfo.expires && cookieInfo.expires < now;
+            const isExpired = cookieInfo.expires !== undefined && cookieInfo.expires < now;
             cookies[key] = {
                 value: cookieInfo.value.substring(0, 50) + '...',
                 expires: cookieInfo.expires ? new Date(cookieInfo.expires).toISOString() : null,

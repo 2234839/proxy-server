@@ -5,7 +5,7 @@
  * 适用于Bun打包成二进制文件
  */
 
-import MultiIPProxyServer from './multi-ip-proxy.js';
+import { MultiIPProxyServer } from './MultiIPProxyServer.js';
 
 /**
  * 命令行选项接口

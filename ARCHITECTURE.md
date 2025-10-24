@@ -60,8 +60,9 @@ src/
 
 #### 3. CookieManager (Cookie管理器)
 - 单例模式，全局Cookie存储
-- 自动过期清理
+- Cookie持久保存（禁用自动过期清理）
 - 跨请求会话保持
+- 支持手动清理管理
 
 #### 4. HeaderProcessor (头部处理器)
 - 请求头和响应头的处理
@@ -149,4 +150,4 @@ await server.startAll();
 1. 使用TypeScript编译器生成JavaScript
 2. 通过process.pm或Docker进行进程管理
 3. 配置日志轮转避免日志文件过大
-4. 定期清理过期的Cookie数据
+4. 根据需要手动清理Cookie数据（已禁用自动清理）

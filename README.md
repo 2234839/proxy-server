@@ -21,7 +21,7 @@
 
 - 🌐 **多IP绑定** - 自动发现并绑定所有可用网络接口
 - 🔄 **HTTP/HTTPS支持** - 支持HTTP和HTTPS代理，自动绕过SSL证书验证
-- 🍪 **智能Cookie管理** - 自动会话维护，支持过期处理
+- 🍪 **智能Cookie管理** - 自动会话维护，Cookie持久保存（禁用自动清理）
 - ⚡ **流式传输** - 高性能流式数据传输
 - 🔓 **自动CORS处理** - 自动跨域请求处理
 - 🛠️ **管理API** - 内置Cookie管理和监控API
@@ -34,8 +34,6 @@
 ```bash
 # 克隆仓库
 git clone <repository-url>
-cd docs/proxy-server
-
 # 安装依赖（推荐使用Bun）
 bun install
 
@@ -149,14 +147,16 @@ const PROXY_CONFIG = {
 
 ### Cookie管理
 
+**注意**：Cookie管理器已禁用自动清理功能，Cookie将持久保存直到手动清除。
+
 ```bash
-# 列出所有Cookie
+# 列出所有Cookie（包括过期的Cookie）
 curl http://localhost:9900/proxy-cookies?action=list
 
 # 清除所有Cookie
 curl http://localhost:9900/proxy-cookies?action=clear
 
-# 清理过期Cookie
+# 清理过期Cookie（当前已禁用自动清理）
 curl http://localhost:9900/proxy-cookies?action=cleanup
 ```
 
@@ -203,7 +203,7 @@ src/
 
 - ✅ HTTPS服务SSL证书验证绕过
 - ✅ 自动CORS头部注入
-- ✅ 安全的Cookie处理，支持过期
+- ✅ 安全的Cookie处理，持久保存（禁用自动过期清理）
 - ✅ 请求头过滤
 - ✅ 全面的错误处理和日志记录
 
